@@ -16,14 +16,18 @@ import {
   UsersResponse,
 } from "./types.js";
 
+let client: GraphQLClient;
 if (!process.env.KIBELA_TEAM || !process.env.KIBELA_TOKEN) {
-  console.error("Required environment variables KIBELA_TEAM and KIBELA_TOKEN are not set");
-  process.exit(1);
+  console.error("Warning: Required environment variables KIBELA_TEAM and KIBELA_TOKEN are not set");
+  // Use dummy client for testing tool list
+  client = new GraphQLClient("https://dummy.kibe.la/api/v1", {
+    headers: { Authorization: "Bearer dummy" },
+  });
+} else {
+  client = new GraphQLClient(`https://${process.env.KIBELA_TEAM}.kibe.la/api/v1`, {
+    headers: { Authorization: `Bearer ${process.env.KIBELA_TOKEN}` },
+  });
 }
-
-const client = new GraphQLClient(`https://${process.env.KIBELA_TEAM}.kibe.la/api/v1`, {
-  headers: { Authorization: `Bearer ${process.env.KIBELA_TOKEN}` },
-});
 
 const SEARCH_NOTES_TOOL: Tool = {
   name: "kibela_search_notes",
